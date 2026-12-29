@@ -3,19 +3,19 @@
   window.Kaleido = window.Kaleido || {};
 
   const BANDS = [
-    { name: "Red", color: "#ef4444" },
-    { name: "Orange", color: "#f97316" },
-    { name: "Yellow", color: "#eab308" },
-    { name: "Green", color: "#22c55e" },
-    { name: "Blue", color: "#3b82f6" },
-    { name: "Violet", color: "#a855f7" },
+    { name: "Red", wavelength: "656 nm", color: "#ef4444" },
+    { name: "Orange", wavelength: "605 nm", color: "#f97316" },
+    { name: "Yellow", wavelength: "587 nm", color: "#eab308" },
+    { name: "Green", wavelength: "518 nm", color: "#22c55e" },
+    { name: "Blue", wavelength: "465 nm", color: "#3b82f6" },
+    { name: "Violet", wavelength: "410 nm", color: "#a855f7" },
   ];
 
   const ELEMENTAL_LOCKS = [
-    { name: "Hydrogen Lock", pattern: [1, 0, 0, 1, 1, 0] },
-    { name: "Helium Lock", pattern: [0, 1, 1, 0, 1, 1] },
-    { name: "Neon Lock", pattern: [1, 1, 0, 1, 0, 1] },
-    { name: "Prism Core Lock", pattern: [1, 1, 1, 1, 1, 1] },
+    { name: "Hydrogen Lock", wavelength: "656 nm", hue: 0, pattern: [1, 0, 0, 1, 1, 0] },
+    { name: "Helium Lock", wavelength: "587 nm", hue: 48, pattern: [0, 1, 1, 0, 1, 1] },
+    { name: "Neon Lock", wavelength: "518 nm", hue: 140, pattern: [1, 1, 0, 1, 0, 1] },
+    { name: "Prism Core Lock", wavelength: "410 nm", hue: 278, pattern: [1, 1, 1, 1, 1, 1] },
   ];
 
   /**
@@ -88,8 +88,36 @@
     }
 
     advanceLock() {
+      const solved = this.currentLock;
+      this.solvedLockName = solved.name;
+      this.solvedHue = solved.hue;
       this.lockIndex = (this.lockIndex + 1) % ELEMENTAL_LOCKS.length;
       this.unlockedFlash = 1.0;
+    }
+
+    renderSuccessAnimation(ctx, centerX, centerY) {
+      if (this.unlockedFlash <= 0) return;
+
+      const progress = 1 - this.unlockedFlash;
+      const radius = 50 + progress * 240;
+
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+
+      // Expanding glowing ring
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+      ctx.strokeStyle = `hsla(${this.solvedHue || 160}, 95%, 68%, ${this.unlockedFlash * 0.85})`;
+      ctx.lineWidth = 6 * this.unlockedFlash;
+      ctx.stroke();
+
+      // Glowing unlock text
+      ctx.font = "700 22px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = `rgba(238, 242, 255, ${this.unlockedFlash})`;
+      ctx.fillText(`${this.solvedLockName || "Lock"} Unlocked!`, centerX, centerY - 60 - progress * 25);
+
+      ctx.restore();
     }
   }
 

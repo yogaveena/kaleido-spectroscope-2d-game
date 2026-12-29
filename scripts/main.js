@@ -243,7 +243,7 @@
       const barsEl = document.getElementById("lockBars");
       if (!panel || !barsEl) return;
 
-      nameEl.textContent = lockEval.lockName;
+      nameEl.textContent = `${lockEval.lockName} (${this.absorption.currentLock.wavelength})`;
       statusEl.textContent = lockEval.isComplete
         ? "Unlocked!"
         : `${lockEval.matchedCount}/${lockEval.totalRequired} Matched`;
@@ -270,6 +270,7 @@
       this.enemies.render(this.ctx, this.centerX, this.centerY);
       if (this.state.isPlaying()) {
         this.player.render(this.ctx, this.centerX, this.centerY);
+        this.absorption.renderSuccessAnimation(this.ctx, this.centerX, this.centerY);
       }
     }
   }
