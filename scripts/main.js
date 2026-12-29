@@ -24,6 +24,7 @@
       this.environment = new K.Environment2D();
       this.player = new K.Player();
       this.spectroscope = new K.Spectroscope();
+      this.absorption = new K.AbsorptionSystem();
       this.enemies = new K.EnemyManager();
       this.levelManager = new K.LevelManager(K.LEVELS);
 
@@ -95,6 +96,7 @@
     startGame(levelId = 1) {
       this.state.reset();
       this.player.reset();
+      this.absorption.reset();
       this.enemies.clear();
       const lvl = this.levelManager.setLevel(levelId);
       this.state.level = lvl.id;
@@ -221,9 +223,45 @@
           this.state.loseLife(coreHitEnemyIndices.size);
           this.enemies.removeIndices(coreHitEnemyIndices);
         }
+
+        const lockEval = this.absorption.evaluate(this.spectroscope.crystals, this.spectroscope.symmetry, dt);
+        this.renderLockPanel(lockEval);
+        if (lockEval.isComplete) {
+          this.state.addScore(150);
+          this.spectroscope.emitBurst(0, 0, 24);
+          this.absorption.advanceLock();
+        }
       }
 
       this.syncUI();
+    }
+
+    renderLockPanel(lockEval) {
+      const panel = document.getElementById("lockPanel");
+      const nameEl = document.getElementById("lockName");
+      const statusEl = document.getElementById("lockStatus");
+      const barsEl = document.getElementById("lockBars");
+      if (!panel || !barsEl) return;
+
+      nameEl.textContent = lockEval.lockName;
+      statusEl.textContent = lockEval.isComplete
+        ? "Unlocked!"
+        : `${lockEval.matchedCount}/${lockEval.totalRequired} Matched`;
+
+      panel.classList.toggle("matched", lockEval.isComplete);
+      panel.classList.toggle("mismatch", !lockEval.isComplete);
+
+      barsEl.innerHTML = "";
+      lockEval.bandStates.forEach((b) => {
+        const div = document.createElement("div");
+        div.className = "lock-bar";
+        if (b.required) div.classList.add("required");
+        if (b.active) {
+          div.style.backgroundColor = b.color;
+          div.classList.add(b.matched ? "correct" : "incorrect");
+        }
+        barsEl.appendChild(div);
+      });
     }
 
     render() {
