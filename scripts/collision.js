@@ -54,6 +54,26 @@
       }
       return hits;
     },
+
+    /**
+     * Pushes a moving circle entity out of a static circular obstacle
+     * using squared-distance early-out for optimal performance.
+     */
+    resolveCircleStatic(entity, ox, oy, or) {
+      const dx = entity.x - ox;
+      const dy = entity.y - oy;
+      const minDist = entity.radius + or;
+      const distSq = dx * dx + dy * dy;
+      if (distSq >= minDist * minDist || distSq === 0) return false;
+
+      const dist = Math.sqrt(distSq);
+      const overlap = minDist - dist;
+      const nx = dx / dist;
+      const ny = dy / dist;
+      entity.x += nx * overlap;
+      entity.y += ny * overlap;
+      return true;
+    },
   };
 
   window.Kaleido.Collision = Collision;

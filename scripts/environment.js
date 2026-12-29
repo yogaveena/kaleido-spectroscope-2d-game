@@ -342,6 +342,25 @@
 
       ctx.restore();
     }
+
+    /**
+     * Returns static environmental colliders (glowing crystals & central core)
+     * in centered coordinates (0, 0 = screen center).
+     */
+    getColliders(width, height) {
+      const minDim = Math.min(width, height);
+      const winRadius = minDim * 0.34;
+      const winCenterY = height * 0.42;
+      const horizonY = winCenterY + winRadius * 0.68;
+      const cy = height / 2;
+
+      return [
+        { x: -minDim * 0.34, y: horizonY + (height - horizonY) * 0.25 - cy, r: minDim * 0.04 },
+        { x: minDim * 0.34, y: horizonY + (height - horizonY) * 0.25 - cy, r: minDim * 0.04 },
+        { x: -minDim * 0.42, y: height * 0.86 - cy, r: minDim * 0.05 },
+        { x: minDim * 0.42, y: height * 0.86 - cy, r: minDim * 0.05 },
+      ];
+    }
   }
 
   window.Kaleido.Environment2D = Environment2D;

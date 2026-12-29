@@ -217,6 +217,18 @@
 
       if (this.state.isPlaying()) {
         this.player.update(dt, this.controls.keys, this.centerX, this.centerY);
+
+        // Prevent invalid movement through environmental crystals & central core
+        K.Collision.resolveCircleStatic(this.player, 0, 0, 22);
+        const envColliders = this.environment.getColliders(this.width, this.height);
+        for (let i = 0; i < envColliders.length; i++) {
+          const c = envColliders[i];
+          K.Collision.resolveCircleStatic(this.player, c.x, c.y, c.r);
+        }
+        for (let i = 0; i < this.spectroscope.crystals.length; i++) {
+          const cr = this.spectroscope.crystals[i];
+          K.Collision.resolveCircleStatic(this.player, cr.x, cr.y, cr.radius);
+        }
         const playerSpeed = Math.hypot(this.player.vx, this.player.vy);
         if (playerSpeed > 25) {
           this.tutorial.markPracticed("movement");
