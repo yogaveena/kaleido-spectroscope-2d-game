@@ -94,6 +94,11 @@
 
     setNetworkMode(enabled) {
       this.networkMode = Boolean(enabled);
+      this.misalignedAxes.clear();
+      if (this.networkMode && this.crystals.length > 0) {
+        this.misalignedAxes.add(1);
+        this.crystals[1].misaligned = true;
+      }
     }
 
     initCrystals(count = 6) {
@@ -227,9 +232,10 @@
         c.update(dt);
       }
 
-      // Periodically misalign a symmetry axis and nudge a shard
+      // Periodically misalign a symmetry axis and nudge a shard (faster in Level 2+ networkMode)
+      const interval = this.networkMode ? 6.0 : 9.0;
       this.misalignTimer += dt;
-      if (this.misalignTimer >= 9.0 && this.crystals.length > 0) {
+      if (this.misalignTimer >= interval && this.crystals.length > 0) {
         this.misalignTimer = 0;
         const axisIdx = Math.floor(Math.random() * this.symmetry);
         this.misalignedAxes.add(axisIdx);

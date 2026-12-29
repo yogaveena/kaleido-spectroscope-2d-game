@@ -32,8 +32,8 @@
       return ELEMENTAL_LOCKS[this.lockIndex % ELEMENTAL_LOCKS.length];
     }
 
-    reset() {
-      this.lockIndex = 0;
+    reset(startLockIndex = 0) {
+      this.lockIndex = startLockIndex;
       this.unlockedFlash = 0;
     }
 

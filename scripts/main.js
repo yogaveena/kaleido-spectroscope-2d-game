@@ -109,7 +109,7 @@
     startGame(levelId = 1) {
       this.state.reset();
       this.player.reset();
-      this.absorption.reset();
+      this.absorption.reset(levelId >= 2 ? 1 : 0);
       this.enemies.clear();
       const lvl = this.levelManager.setLevel(levelId);
       this.state.level = lvl.id;
