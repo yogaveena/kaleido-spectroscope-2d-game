@@ -28,34 +28,105 @@
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, width, height);
 
-      // 2. Large Stained-Glass Window (fits upper-center)
+      // 2. Subtle animated light beams behind the rose window
       const winRadius = minDim * 0.34;
       const winCenterY = height * 0.42;
+      this.drawAnimatedLighting(ctx, cx, winCenterY, winRadius, time);
+
+      // 3. Large Stained-Glass Rose Window (fits upper-center)
       this.drawStainedGlassWindow(ctx, cx, winCenterY, winRadius, time);
 
-      // 3. Central Walkway (tapers from bottom to window base)
+      // 4. Colourful geometric shards framing the outer sanctuary
+      this.drawGeometricShards(ctx, cx, winCenterY, winRadius, minDim, time);
+
+      // 5. Central Walkway (tapers from bottom to window base)
       const horizonY = winCenterY + winRadius * 0.68;
       this.drawCentralWalkway(ctx, cx, horizonY, width, height, time);
 
-      // 4. Decorative Geometric Patterns (outer frame & floor)
+      // 6. Decorative Geometric Patterns (outer frame & floor)
       this.drawGeometricPatterns(ctx, cx, winCenterY, winRadius, time);
 
-      // 5. Glowing Crystals flanking the walkway & pillars
+      // 7. Glowing Crystals flanking the walkway & pillars
       this.drawGlowingCrystals(ctx, cx, horizonY, width, height, minDim, time);
+    }
+
+    drawAnimatedLighting(ctx, cx, cy, radius, time) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.globalCompositeOperation = "lighter";
+
+      // Gentle rotating light shafts (low opacity to keep gameplay clear)
+      const rays = 6;
+      ctx.rotate(time * 0.04);
+      for (let i = 0; i < rays; i++) {
+        const a = (Math.PI * 2 * i) / rays;
+        const grad = ctx.createRadialGradient(0, 0, radius * 0.1, 0, 0, radius * 1.45);
+        grad.addColorStop(0, "rgba(94, 234, 212, 0.06)");
+        grad.addColorStop(0.6, "rgba(129, 140, 248, 0.035)");
+        grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, radius * 1.45, a - 0.12, a + 0.12);
+        ctx.closePath();
+        ctx.fillStyle = grad;
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    drawGeometricShards(ctx, cx, cy, radius, minDim, time) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      const count = 16;
+      const step = (Math.PI * 2) / count;
+      const hues = [185, 225, 275, 320, 42, 160];
+
+      for (let i = 0; i < count; i++) {
+        const angle = i * step;
+        const dist = radius * 1.22;
+        const size = minDim * 0.032;
+        const hue = hues[i % hues.length];
+        const shimmer = 0.14 + 0.06 * Math.sin(time * 1.1 + i * 0.9);
+
+        ctx.save();
+        ctx.rotate(angle);
+        ctx.translate(dist, 0);
+        ctx.rotate(Math.PI / 4);
+
+        ctx.beginPath();
+        ctx.moveTo(0, -size);
+        ctx.lineTo(size * 0.7, 0);
+        ctx.lineTo(0, size);
+        ctx.lineTo(-size * 0.7, 0);
+        ctx.closePath();
+
+        ctx.fillStyle = `hsla(${hue}, 80%, 58%, ${shimmer})`;
+        ctx.fill();
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = `hsla(${hue}, 90%, 76%, ${shimmer * 1.4})`;
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.restore();
     }
 
     drawStainedGlassWindow(ctx, cx, cy, radius, time) {
       ctx.save();
       ctx.translate(cx, cy);
 
-      // Outer stone/lead arch frame
+      // Outer stone/lead arch frame with subtle glowing border
+      ctx.save();
+      ctx.shadowColor = "rgba(94, 234, 212, 0.35)";
+      ctx.shadowBlur = 16;
       ctx.beginPath();
       ctx.arc(0, 0, radius + 8, 0, Math.PI * 2);
       ctx.fillStyle = "#0a0d16";
       ctx.fill();
-      ctx.lineWidth = 4;
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = "rgba(129, 140, 248, 0.38)";
       ctx.stroke();
+      ctx.restore();
 
       // Symmetrical glass sections (12 radial wedges)
       const segments = 12;
