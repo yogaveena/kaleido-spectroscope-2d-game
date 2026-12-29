@@ -21,6 +21,7 @@
       this.fpsFrames = 0;
 
       this.state = new K.GameState();
+      this.audio = new K.AudioManager();
       this.environment = new K.Environment2D();
       this.player = new K.Player();
       this.spectroscope = new K.Spectroscope();
@@ -60,10 +61,12 @@
               const clickedCrystal = this.spectroscope.handlePointerDown(x, y, shiftKey);
               if (clickedCrystal) {
                 this.state.addNoise(10);
+                this.audio.playRotate();
                 this.tutorial.markPracticed("rotation");
               } else {
                 this.spectroscope.emitBurst(x, y, 14);
                 this.state.addNoise(24);
+                this.audio.playDispersion();
                 this.enemies.notifySound(x, y);
                 this.tutorial.markPracticed("dispersion");
               }
@@ -74,6 +77,7 @@
             else {
               this.spectroscope.emitBurst(x, y, 18);
               this.state.addNoise(28);
+              this.audio.playDispersion();
               this.enemies.notifySound(x, y);
               this.tutorial.markPracticed("dispersion");
             }
@@ -84,6 +88,14 @@
           onCyclePalette: () => this.cyclePalette(),
         }
       );
+
+      const btnMute = document.getElementById("btnMute");
+      if (btnMute) {
+        btnMute.addEventListener("click", () => {
+          const muted = this.audio.toggleMute();
+          btnMute.textContent = muted ? "Audio: Off" : "Audio: On";
+        });
+      }
 
       window.addEventListener("pointerup", () => this.spectroscope.handlePointerUp());
       window.addEventListener("resize", () => this.resize());
@@ -121,6 +133,7 @@
       else this.tutorial.stop();
       this.ui.hideOverlay();
       this.ui.setPauseLabel(false);
+      this.audio.startBGM();
       this.spectroscope.emitBurst(0, 0, 22);
       this.syncUI();
     }
@@ -277,6 +290,7 @@
           const nextLevel = this.levelManager.checkAdvance(this.state.score);
           if (nextLevel) {
             this.state.level = nextLevel.id;
+            this.audio.playLevelComplete();
             this.spectroscope.setSymmetryValue(nextLevel.symmetry);
             this.spectroscope.setPaletteIndex(nextLevel.paletteIndex);
             this.spectroscope.initCrystals(nextLevel.crystalCount || 6);
@@ -294,6 +308,7 @@
         this.renderLockPanel(lockEval);
         if (lockEval.isComplete) {
           this.state.addScore(150);
+          this.audio.playUnlock();
           this.spectroscope.emitBurst(0, 0, 24);
           this.absorption.advanceLock();
           this.tutorial.markPracticed("lock");
