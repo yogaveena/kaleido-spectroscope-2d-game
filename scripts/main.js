@@ -62,6 +62,7 @@
                 this.tutorial.markPracticed("rotation");
               } else {
                 this.spectroscope.emitBurst(x, y, 14);
+                this.enemies.notifySound(x, y);
                 this.tutorial.markPracticed("dispersion");
               }
             }
@@ -70,6 +71,7 @@
             if (!this.state.isPlaying()) this.startGame();
             else {
               this.spectroscope.emitBurst(x, y, 18);
+              this.enemies.notifySound(x, y);
               this.tutorial.markPracticed("dispersion");
             }
           },

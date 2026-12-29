@@ -208,23 +208,61 @@
       ctx.fill();
 
       // Glowing walkway edge trim
-      ctx.strokeStyle = "rgba(94, 234, 212, 0.32)";
+      ctx.strokeStyle = "rgba(94, 234, 212, 0.36)";
       ctx.lineWidth = 2;
       ctx.stroke();
 
-      // Perspective tile lines
-      const rows = 6;
+      // Decorative floor tiles & inlaid center diamond pattern
+      const rows = 7;
       for (let i = 1; i < rows; i++) {
-        const t = Math.pow(i / rows, 1.45);
+        const t = Math.pow(i / rows, 1.35);
         const y = horizonY + (height - horizonY) * t;
         const halfW = topHalfW + (botHalfW - topHalfW) * t;
+
+        // Horizontal tile seam
         ctx.beginPath();
         ctx.moveTo(cx - halfW, y);
         ctx.lineTo(cx + halfW, y);
-        ctx.strokeStyle = `rgba(129, 140, 248, ${0.12 + 0.12 * Math.sin(time + i)})`;
-        ctx.lineWidth = 1;
+        ctx.strokeStyle = `rgba(129, 140, 248, ${0.15 + 0.1 * Math.sin(time + i)})`;
+        ctx.lineWidth = 1.2;
         ctx.stroke();
+
+        // Decorative inlaid diamond tile at center
+        const dSize = 6 + t * 10;
+        ctx.beginPath();
+        ctx.moveTo(cx, y - dSize);
+        ctx.lineTo(cx + dSize * 1.4, y);
+        ctx.lineTo(cx, y + dSize);
+        ctx.lineTo(cx - dSize * 1.4, y);
+        ctx.closePath();
+        ctx.fillStyle = `rgba(94, 234, 212, ${0.08 + 0.05 * Math.sin(time * 1.5 + i)})`;
+        ctx.fill();
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.12)";
+        ctx.stroke();
+
+        // Walkway edge lighting sconces
+        const glow = 0.35 + 0.25 * Math.sin(time * 2 + i * 0.8);
+        [-1, 1].forEach((side) => {
+          const sx = cx + side * (halfW - 6);
+          ctx.beginPath();
+          ctx.arc(sx, y, 3 + t * 2, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(94, 234, 212, ${glow})`;
+          ctx.fill();
+        });
       }
+
+      // Subtle patrol path lanes along the walkway
+      ctx.save();
+      ctx.setLineDash([8, 10]);
+      ctx.strokeStyle = "rgba(244, 114, 182, 0.24)";
+      ctx.lineWidth = 1.5;
+      [-0.45, 0.45].forEach((lane) => {
+        ctx.beginPath();
+        ctx.moveTo(cx + topHalfW * lane, horizonY + 12);
+        ctx.lineTo(cx + botHalfW * lane, height - 12);
+        ctx.stroke();
+      });
+      ctx.restore();
       ctx.restore();
     }
 
