@@ -44,17 +44,17 @@
         canvas,
         () => ({ x: this.centerX, y: this.centerY }),
         {
-          onMove: (x, y, down) => {
+          onMove: (x, y, down, shiftKey) => {
             if (this.state.isPlaying()) {
-              const overCrystal = this.spectroscope.handlePointerMove(x, y, down);
+              const overCrystal = this.spectroscope.handlePointerMove(x, y, down, shiftKey);
               if (!overCrystal) {
                 this.spectroscope.spawnShard(x, y, down ? 2 : 1);
               }
             }
           },
-          onBurst: (x, y) => {
+          onBurst: (x, y, shiftKey) => {
             if (this.state.isPlaying()) {
-              const clickedCrystal = this.spectroscope.handlePointerDown(x, y);
+              const clickedCrystal = this.spectroscope.handlePointerDown(x, y, shiftKey);
               if (!clickedCrystal) {
                 this.spectroscope.emitBurst(x, y, 14);
               }

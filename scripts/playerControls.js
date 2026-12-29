@@ -30,7 +30,7 @@
         this.pointer.y = e.clientY - rect.top - center.y;
         this.pointer.active = true;
         if (this.callbacks.onMove) {
-          this.callbacks.onMove(this.pointer.x, this.pointer.y, this.pointer.down);
+          this.callbacks.onMove(this.pointer.x, this.pointer.y, this.pointer.down, e.shiftKey);
         }
       });
 
@@ -41,7 +41,7 @@
         this.pointer.y = e.clientY - rect.top - center.y;
         this.pointer.down = true;
         if (this.callbacks.onBurst) {
-          this.callbacks.onBurst(this.pointer.x, this.pointer.y);
+          this.callbacks.onBurst(this.pointer.x, this.pointer.y, e.shiftKey);
         }
       });
 

@@ -55,6 +55,11 @@
       this.radius = 18;
       this.hovered = false;
       this.beamLength = 260;
+      this.redirectPulse = 0;
+    }
+
+    triggerFeedback() {
+      this.redirectPulse = 1;
     }
 
     update(dt) {
@@ -63,6 +68,9 @@
       while (diff > Math.PI) diff -= Math.PI * 2;
       while (diff < -Math.PI) diff += Math.PI * 2;
       this.angle += diff * Math.min(1, dt * 14);
+      if (this.redirectPulse > 0) {
+        this.redirectPulse = Math.max(0, this.redirectPulse - dt * 2.5);
+      }
     }
   }
 
@@ -82,11 +90,11 @@
     }
 
     initCrystals() {
-      const dist = 155;
-      const count = 4;
+      const dist = 165;
+      const count = 6;
       this.crystals = [];
       for (let i = 0; i < count; i++) {
-        const a = (Math.PI * 2 * i) / count + Math.PI / 4;
+        const a = (Math.PI * 2 * i) / count;
         const x = Math.cos(a) * dist;
         const y = Math.sin(a) * dist;
         // Default beam points inward toward the stained-glass window center
@@ -95,9 +103,22 @@
       }
     }
 
-    handlePointerMove(px, py, isDown) {
+    handlePointerMove(px, py, isDown, shiftKey = false) {
       if (isDown && this.activeCrystal) {
-        this.activeCrystal.targetAngle = Math.atan2(py - this.activeCrystal.y, px - this.activeCrystal.x);
+        if (shiftKey) {
+          // Reposition shard around the rose window
+          this.activeCrystal.x = px;
+          this.activeCrystal.y = py;
+          this.activeCrystal.triggerFeedback();
+        } else {
+          // Rotate shard to redirect spectral beams
+          const newAngle = Math.atan2(py - this.activeCrystal.y, px - this.activeCrystal.x);
+          if (Math.abs(newAngle - this.activeCrystal.targetAngle) > 0.04) {
+            this.activeCrystal.targetAngle = newAngle;
+            this.activeCrystal.triggerFeedback();
+            this.spawnShard(this.activeCrystal.x, this.activeCrystal.y, 1);
+          }
+        }
         return true;
       }
 
@@ -110,12 +131,15 @@
       return Boolean(found);
     }
 
-    handlePointerDown(px, py) {
+    handlePointerDown(px, py, shiftKey = false) {
       for (const c of this.crystals) {
         if (Math.hypot(px - c.x, py - c.y) <= c.radius + 12) {
           this.activeCrystal = c;
-          // Rotate crystal by 30 deg on click or aim toward pointer
-          c.targetAngle = c.angle + Math.PI / 6;
+          if (!shiftKey) {
+            c.targetAngle = c.angle + Math.PI / 6;
+            c.triggerFeedback();
+            this.spawnShard(c.x, c.y, 3);
+          }
           return true;
         }
       }
@@ -282,6 +306,16 @@
         ctx.lineWidth = c.hovered ? 2.5 : 1.5;
         ctx.strokeStyle = "#eef2ff";
         ctx.stroke();
+
+        // Visual feedback pulse ring when beam direction changes
+        if (c.redirectPulse > 0) {
+          const pulseR = r * (1.2 + (1 - c.redirectPulse) * 1.1);
+          ctx.beginPath();
+          ctx.arc(0, 0, pulseR, 0, Math.PI * 2);
+          ctx.strokeStyle = `hsla(${c.hue}, 100%, 78%, ${c.redirectPulse * 0.8})`;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
         ctx.restore();
       }
     }
