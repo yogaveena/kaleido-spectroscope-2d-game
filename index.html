@@ -36,6 +36,16 @@
       <div class="lock-bars" id="lockBars"></div>
     </aside>
 
+    <!-- Level 1 Interactive Tutorial Card -->
+    <aside class="tutorial-card hidden" id="tutorialCard" aria-label="Level 1 Tutorial">
+      <h3 id="tutorialTitle">Step 1: Movement</h3>
+      <p id="tutorialText">Use WASD or Arrow Keys to move the Prism Keeper.</p>
+      <div class="tutorial-actions">
+        <button id="btnTutorialNext" class="btn-control" type="button">Next</button>
+        <button id="btnTutorialSkip" class="btn-control" type="button">Skip</button>
+      </div>
+    </aside>
+
     <!-- Stained-Glass Main Menu Overlay -->
     <section class="overlay" id="titleOverlay" aria-label="Main Menu">
       <!-- Colourful Stained-Glass & Animated Light Backdrop -->
@@ -137,6 +147,7 @@
   <script src="scripts/environment.js"></script>
   <script src="scripts/spectroscope.js"></script>
   <script src="scripts/absorptionSystem.js"></script>
+  <script src="scripts/tutorial.js"></script>
   <script src="scripts/collision.js"></script>
   <script src="scripts/enemies.js"></script>
   <script src="scripts/levelManager.js"></script>

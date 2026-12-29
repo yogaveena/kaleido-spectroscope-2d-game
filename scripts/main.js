@@ -25,6 +25,7 @@
       this.player = new K.Player();
       this.spectroscope = new K.Spectroscope();
       this.absorption = new K.AbsorptionSystem();
+      this.tutorial = new K.TutorialManager();
       this.enemies = new K.EnemyManager();
       this.levelManager = new K.LevelManager(K.LEVELS);
 
@@ -48,6 +49,7 @@
           onMove: (x, y, down, shiftKey) => {
             if (this.state.isPlaying()) {
               const overCrystal = this.spectroscope.handlePointerMove(x, y, down, shiftKey);
+              if (overCrystal && down) this.tutorial.markPracticed("rotation");
               if (!overCrystal) {
                 this.spectroscope.spawnShard(x, y, down ? 2 : 1);
               }
@@ -56,14 +58,20 @@
           onBurst: (x, y, shiftKey) => {
             if (this.state.isPlaying()) {
               const clickedCrystal = this.spectroscope.handlePointerDown(x, y, shiftKey);
-              if (!clickedCrystal) {
+              if (clickedCrystal) {
+                this.tutorial.markPracticed("rotation");
+              } else {
                 this.spectroscope.emitBurst(x, y, 14);
+                this.tutorial.markPracticed("dispersion");
               }
             }
           },
           onSpace: (x, y) => {
             if (!this.state.isPlaying()) this.startGame();
-            else this.spectroscope.emitBurst(x, y, 18);
+            else {
+              this.spectroscope.emitBurst(x, y, 18);
+              this.tutorial.markPracticed("dispersion");
+            }
           },
           onPause: () => this.togglePause(),
           onClear: () => this.clearCanvas(),
@@ -103,6 +111,8 @@
       this.spectroscope.setSymmetryValue(lvl.symmetry);
       this.spectroscope.setPaletteIndex(lvl.paletteIndex);
       this.spectroscope.initCrystals(lvl.crystalCount || 6);
+      if (lvl.id === 1) this.tutorial.start();
+      else this.tutorial.stop();
       this.ui.hideOverlay();
       this.ui.setPauseLabel(false);
       this.spectroscope.emitBurst(0, 0, 22);
@@ -191,6 +201,9 @@
 
       if (this.state.isPlaying()) {
         this.player.update(dt, this.controls.keys, this.centerX, this.centerY);
+        if (Math.hypot(this.player.vx, this.player.vy) > 25) {
+          this.tutorial.markPracticed("movement");
+        }
 
         const spawnRadius = Math.hypot(this.centerX, this.centerY) + 24;
         this.enemies.update(dt, this.levelManager.current, spawnRadius);
@@ -231,6 +244,7 @@
           this.state.addScore(150);
           this.spectroscope.emitBurst(0, 0, 24);
           this.absorption.advanceLock();
+          this.tutorial.markPracticed("lock");
         }
       }
 
