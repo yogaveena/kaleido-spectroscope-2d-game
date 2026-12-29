@@ -1,0 +1,214 @@
+(() => {
+  "use strict";
+  const K = window.Kaleido;
+
+  /**
+   * Main game bootstrapper wiring all modular subsystems together.
+   */
+  class KaleidoGame {
+    constructor(canvas) {
+      this.canvas = canvas;
+      this.ctx = canvas.getContext("2d");
+
+      this.width = 0;
+      this.height = 0;
+      this.centerX = 0;
+      this.centerY = 0;
+      this.dpr = 1;
+
+      this.lastTime = 0;
+      this.fpsAccumulator = 0;
+      this.fpsFrames = 0;
+
+      this.state = new K.GameState();
+      this.spectroscope = new K.Spectroscope();
+      this.enemies = new K.EnemyManager();
+      this.levelManager = new K.LevelManager(K.LEVELS);
+
+      this.ui = new K.UIManager({
+        onStart: () => this.startGame(),
+        onCycleSymmetry: () => this.cycleSymmetry(),
+        onCyclePalette: () => this.cyclePalette(),
+        onBurst: () => this.spectroscope.emitBurst(0, 0, 18),
+        onClear: () => this.clearCanvas(),
+        onTogglePause: () => this.togglePause(),
+      });
+
+      this.controls = new K.PlayerControls(
+        canvas,
+        () => ({ x: this.centerX, y: this.centerY }),
+        {
+          onMove: (x, y, down) => {
+            if (this.state.isPlaying()) {
+              this.spectroscope.spawnShard(x, y, down ? 2 : 1);
+            }
+          },
+          onBurst: (x, y) => {
+            if (this.state.isPlaying()) {
+              this.spectroscope.emitBurst(x, y, 14);
+            }
+          },
+          onSpace: (x, y) => {
+            if (!this.state.isPlaying()) this.startGame();
+            else this.spectroscope.emitBurst(x, y, 18);
+          },
+          onPause: () => this.togglePause(),
+          onClear: () => this.clearCanvas(),
+          onCycleSymmetry: () => this.cycleSymmetry(),
+          onCyclePalette: () => this.cyclePalette(),
+        }
+      );
+
+      window.addEventListener("resize", () => this.resize());
+      this.resize();
+      this.syncUI();
+      this.spectroscope.emitBurst(60, -40, 14);
+      this.startLoop();
+    }
+
+    resize() {
+      this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+      this.width = window.innerWidth;
+      this.height = window.innerHeight;
+      this.centerX = this.width / 2;
+      this.centerY = this.height / 2;
+
+      this.canvas.width = Math.floor(this.width * this.dpr);
+      this.canvas.height = Math.floor(this.height * this.dpr);
+      this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+      this.clearCanvas();
+    }
+
+    startGame() {
+      this.state.reset();
+      this.enemies.clear();
+      const lvl = this.levelManager.reset();
+      this.spectroscope.setSymmetryValue(lvl.symmetry);
+      this.spectroscope.setPaletteIndex(lvl.paletteIndex);
+      this.ui.hideOverlay();
+      this.ui.setPauseLabel(false);
+      this.spectroscope.emitBurst(0, 0, 22);
+      this.syncUI();
+    }
+
+    togglePause() {
+      if (this.state.mode === "playing") {
+        this.state.setMode("paused");
+        this.ui.setPauseLabel(true);
+      } else if (this.state.mode === "paused") {
+        this.state.setMode("playing");
+        this.ui.setPauseLabel(false);
+      }
+    }
+
+    cycleSymmetry() {
+      this.spectroscope.cycleSymmetry();
+      this.syncUI();
+    }
+
+    cyclePalette() {
+      this.spectroscope.cyclePalette();
+      this.syncUI();
+    }
+
+    clearCanvas() {
+      this.spectroscope.clear();
+      this.ctx.fillStyle = "#07090f";
+      this.ctx.fillRect(0, 0, this.width, this.height);
+    }
+
+    syncUI() {
+      this.ui.updateSpectroscope(this.spectroscope.symmetry, this.spectroscope.palette.name);
+      this.ui.updateStats({
+        fps: this.state.fps,
+        shards: this.spectroscope.shards.length,
+        score: this.state.score,
+        level: this.state.level,
+        lives: this.state.lives,
+      });
+    }
+
+    startLoop() {
+      this.lastTime = performance.now();
+      const loop = (now) => {
+        const rawDt = (now - this.lastTime) / 1000;
+        this.lastTime = now;
+        const dt = Math.min(rawDt, 0.05);
+
+        this.fpsAccumulator += rawDt;
+        this.fpsFrames += 1;
+        if (this.fpsAccumulator >= 0.4) {
+          this.state.fps = Math.round(this.fpsFrames / this.fpsAccumulator);
+          this.fpsAccumulator = 0;
+          this.fpsFrames = 0;
+        }
+
+        if (!this.state.isPaused()) {
+          this.update(dt);
+          this.render();
+        }
+
+        requestAnimationFrame(loop);
+      };
+      requestAnimationFrame(loop);
+    }
+
+    update(dt) {
+      this.state.time += dt;
+
+      // Ambient motion on title screen or when pointer is idle
+      if (!this.state.isPlaying() || (!this.controls.pointer.active && Math.random() < dt * 4)) {
+        const orbitR = Math.min(this.width, this.height) * 0.16;
+        const ax = Math.cos(this.state.time * 0.85) * orbitR;
+        const ay = Math.sin(this.state.time * 1.15) * orbitR;
+        if (Math.random() < dt * 12) this.spectroscope.spawnShard(ax, ay, 1);
+      }
+
+      this.spectroscope.update(dt);
+
+      if (this.state.isPlaying()) {
+        const spawnRadius = Math.hypot(this.centerX, this.centerY) + 24;
+        this.enemies.update(dt, this.levelManager.current, spawnRadius);
+
+        const { hitEnemyIndices, coreHitEnemyIndices } = K.Collision.checkFrame(
+          this.spectroscope.shards,
+          this.enemies.enemies
+        );
+
+        if (hitEnemyIndices.size > 0) {
+          this.state.addScore(hitEnemyIndices.size * 25);
+          this.enemies.removeIndices(hitEnemyIndices);
+
+          const nextLevel = this.levelManager.checkAdvance(this.state.score);
+          if (nextLevel) {
+            this.state.level = nextLevel.id;
+            this.spectroscope.setSymmetryValue(nextLevel.symmetry);
+            this.spectroscope.setPaletteIndex(nextLevel.paletteIndex);
+            this.spectroscope.emitBurst(0, 0, 26);
+          }
+        }
+
+        if (coreHitEnemyIndices.size > 0) {
+          this.state.loseLife(coreHitEnemyIndices.size);
+          this.enemies.removeIndices(coreHitEnemyIndices);
+        }
+      }
+
+      this.syncUI();
+    }
+
+    render() {
+      this.spectroscope.render(this.ctx, this.width, this.height, this.centerX, this.centerY, this.state.time);
+      this.enemies.render(this.ctx, this.centerX, this.centerY);
+    }
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    const canvas = document.getElementById("gameCanvas");
+    if (!canvas) {
+      console.error("Kaleido Spectroscope: #gameCanvas element not found.");
+      return;
+    }
+    window.kaleidoGame = new KaleidoGame(canvas);
+  });
+})();
