@@ -14,6 +14,14 @@
         instructionsPanel: document.getElementById("instructionsPanel"),
         levelsPanel: document.getElementById("levelsPanel"),
         exitPanel: document.getElementById("exitPanel"),
+        winPanel: document.getElementById("winPanel"),
+        losePanel: document.getElementById("losePanel"),
+        winSummary: document.getElementById("winSummary"),
+        loseSummary: document.getElementById("loseSummary"),
+        btnWinRetry: document.getElementById("btnWinRetry"),
+        btnWinMenu: document.getElementById("btnWinMenu"),
+        btnLoseRetry: document.getElementById("btnLoseRetry"),
+        btnLoseMenu: document.getElementById("btnLoseMenu"),
         levelGrid: document.getElementById("levelGrid"),
 
         btnMenuPlay: document.getElementById("btnMenuPlay"),
@@ -50,6 +58,8 @@
         instructions: this.el.instructionsPanel,
         levels: this.el.levelsPanel,
         exit: this.el.exitPanel,
+        win: this.el.winPanel,
+        lose: this.el.losePanel,
       };
       Object.entries(panels).forEach(([key, node]) => {
         if (node) node.classList.toggle("hidden", key !== panelName);
@@ -85,6 +95,10 @@
       if (this.el.btnBackFromInstructions) this.el.btnBackFromInstructions.addEventListener("click", () => this.showPanel("main"));
       if (this.el.btnBackFromLevels) this.el.btnBackFromLevels.addEventListener("click", () => this.showPanel("main"));
       if (this.el.btnReturnFromExit) this.el.btnReturnFromExit.addEventListener("click", () => this.showPanel("main"));
+      if (this.el.btnWinRetry) this.el.btnWinRetry.addEventListener("click", () => this.actions.onStart(1));
+      if (this.el.btnWinMenu) this.el.btnWinMenu.addEventListener("click", () => this.showPanel("main"));
+      if (this.el.btnLoseRetry) this.el.btnLoseRetry.addEventListener("click", () => this.actions.onStart(1));
+      if (this.el.btnLoseMenu) this.el.btnLoseMenu.addEventListener("click", () => this.showPanel("main"));
 
       if (this.el.btnSymmetry) this.el.btnSymmetry.addEventListener("click", () => this.actions.onCycleSymmetry());
       if (this.el.btnPalette) this.el.btnPalette.addEventListener("click", () => this.actions.onCyclePalette());
@@ -95,6 +109,21 @@
 
     hideOverlay() {
       if (this.el.titleOverlay) this.el.titleOverlay.classList.add("hidden");
+    }
+
+    showResult(type, { score, timeText, reason }) {
+      if (this.el.titleOverlay) this.el.titleOverlay.classList.remove("hidden");
+      if (type === "win") {
+        if (this.el.winSummary) {
+          this.el.winSummary.textContent = `All Elemental Locks unlocked! Score: ${score} • Time: ${timeText}`;
+        }
+        this.showPanel("win");
+      } else {
+        if (this.el.loseSummary) {
+          this.el.loseSummary.textContent = `${reason} Final Score: ${score}`;
+        }
+        this.showPanel("lose");
+      }
     }
 
     setPauseLabel(paused) {

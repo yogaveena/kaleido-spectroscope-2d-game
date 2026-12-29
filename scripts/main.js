@@ -262,9 +262,14 @@
           this.enemies.alertAllSentries();
         }
         if (this.state.noise >= 100) {
-          this.state.loseLife(1);
+          const remaining = this.state.loseLife(1);
+          this.audio.playWarning();
           this.state.noise = 50;
           this.player.triggerInvulnerability(1.2);
+          if (remaining === 0) {
+            this.triggerGameOver("Noise detection threshold exceeded.");
+            return;
+          }
         }
 
         const spawnRadius = Math.hypot(this.centerX, this.centerY) + 24;
@@ -312,6 +317,10 @@
           this.spectroscope.emitBurst(0, 0, 24);
           this.absorption.advanceLock();
           this.tutorial.markPracticed("lock");
+          if (this.absorption.lockIndex === 0) {
+            this.triggerWin();
+            return;
+          }
         }
       }
 
@@ -344,6 +353,20 @@
         }
         barsEl.appendChild(div);
       });
+    }
+
+    triggerWin() {
+      this.state.setMode("win");
+      this.audio.playLevelComplete();
+      const mins = String(Math.floor(this.state.time / 60)).padStart(2, "0");
+      const secs = String(Math.floor(this.state.time % 60)).padStart(2, "0");
+      this.ui.showResult("win", { score: this.state.score, timeText: `${mins}:${secs}` });
+    }
+
+    triggerGameOver(reason) {
+      this.state.setMode("gameover");
+      this.audio.playWarning();
+      this.ui.showResult("lose", { score: this.state.score, reason });
     }
 
     render() {
