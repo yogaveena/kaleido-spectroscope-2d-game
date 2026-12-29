@@ -89,9 +89,8 @@
       this.initCrystals();
     }
 
-    initCrystals() {
+    initCrystals(count = 6) {
       const dist = 165;
-      const count = 6;
       this.crystals = [];
       for (let i = 0; i < count; i++) {
         const a = (Math.PI * 2 * i) / count;

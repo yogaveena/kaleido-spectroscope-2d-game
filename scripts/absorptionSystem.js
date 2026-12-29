@@ -12,7 +12,7 @@
   ];
 
   const ELEMENTAL_LOCKS = [
-    { name: "Hydrogen Lock", wavelength: "656 nm", hue: 0, pattern: [1, 0, 0, 1, 1, 0] },
+    { name: "Hydrogen Lock", wavelength: "656 nm", hue: 0, pattern: [1, 0, 0, 1, 0, 0] },
     { name: "Helium Lock", wavelength: "587 nm", hue: 48, pattern: [0, 1, 1, 0, 1, 1] },
     { name: "Neon Lock", wavelength: "518 nm", hue: 140, pattern: [1, 1, 0, 1, 0, 1] },
     { name: "Prism Core Lock", wavelength: "410 nm", hue: 278, pattern: [1, 1, 1, 1, 1, 1] },

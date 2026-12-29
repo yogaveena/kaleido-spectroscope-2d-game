@@ -102,6 +102,7 @@
       this.state.level = lvl.id;
       this.spectroscope.setSymmetryValue(lvl.symmetry);
       this.spectroscope.setPaletteIndex(lvl.paletteIndex);
+      this.spectroscope.initCrystals(lvl.crystalCount || 6);
       this.ui.hideOverlay();
       this.ui.setPauseLabel(false);
       this.spectroscope.emitBurst(0, 0, 22);
@@ -271,6 +272,16 @@
       if (this.state.isPlaying()) {
         this.player.render(this.ctx, this.centerX, this.centerY);
         this.absorption.renderSuccessAnimation(this.ctx, this.centerX, this.centerY);
+
+        const lvl = this.levelManager.current;
+        if (lvl.isGuided && lvl.guideText) {
+          this.ctx.save();
+          this.ctx.font = "500 13px system-ui, sans-serif";
+          this.ctx.textAlign = "center";
+          this.ctx.fillStyle = "rgba(238, 242, 255, 0.78)";
+          this.ctx.fillText(lvl.guideText, this.centerX, this.height - 74);
+          this.ctx.restore();
+        }
       }
     }
   }
