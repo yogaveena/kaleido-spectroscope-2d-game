@@ -166,6 +166,15 @@
         lives: this.state.lives,
       });
 
+      const mins = String(Math.floor(this.state.time / 60)).padStart(2, "0");
+      const secs = String(Math.floor(this.state.time % 60)).padStart(2, "0");
+      const timerEl = document.getElementById("timerValue");
+      const objEl = document.getElementById("objectiveValue");
+      const locksEl = document.getElementById("locksCompletedValue");
+      if (timerEl) timerEl.textContent = `${mins}:${secs}`;
+      if (objEl) objEl.textContent = `Solve ${this.absorption.currentLock.name}`;
+      if (locksEl) locksEl.textContent = `${this.absorption.lockIndex}`;
+
       const noiseVal = Math.round(this.state.noise);
       const noiseEl = document.getElementById("noiseValue");
       const noiseFill = document.getElementById("noiseFill");
