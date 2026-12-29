@@ -86,6 +86,8 @@
       this.maxShards = 240;
       this.crystals = [];
       this.activeCrystal = null;
+      this.misalignedAxes = new Set();
+      this.misalignTimer = 0;
       this.initCrystals();
     }
 
@@ -104,6 +106,8 @@
 
     handlePointerMove(px, py, isDown, shiftKey = false) {
       if (isDown && this.activeCrystal) {
+        this.activeCrystal.misaligned = false;
+        this.misalignedAxes.clear();
         if (shiftKey) {
           // Reposition shard around the rose window
           this.activeCrystal.x = px;
@@ -217,6 +221,18 @@
       for (const c of this.crystals) {
         c.update(dt);
       }
+
+      // Periodically misalign a symmetry axis and nudge a shard
+      this.misalignTimer += dt;
+      if (this.misalignTimer >= 9.0 && this.crystals.length > 0) {
+        this.misalignTimer = 0;
+        const axisIdx = Math.floor(Math.random() * this.symmetry);
+        this.misalignedAxes.add(axisIdx);
+        const targetCrystal = this.crystals[axisIdx % this.crystals.length];
+        targetCrystal.misaligned = true;
+        targetCrystal.targetAngle += (Math.random() < 0.5 ? 1 : -1) * 0.45;
+        targetCrystal.triggerFeedback();
+      }
     }
 
     render(ctx, width, height, centerX, centerY, time) {
@@ -230,15 +246,23 @@
       const step = (Math.PI * 2) / segments;
       const maxRadius = Math.hypot(centerX, centerY);
 
-      // Subtle radial guide lines
+      // Radial guide lines (highlight misaligned axes)
       ctx.save();
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.035)";
-      ctx.lineWidth = 1;
       for (let i = 0; i < segments; i++) {
         const angle = step * i;
+        const isMisaligned = this.misalignedAxes.has(i);
         ctx.beginPath();
         ctx.moveTo(0, 0);
         ctx.lineTo(Math.cos(angle) * maxRadius, Math.sin(angle) * maxRadius);
+        if (isMisaligned) {
+          ctx.setLineDash([8, 8]);
+          ctx.strokeStyle = `rgba(251, 113, 133, ${0.45 + 0.25 * Math.sin(time * 5)})`;
+          ctx.lineWidth = 2;
+        } else {
+          ctx.setLineDash([]);
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.035)";
+          ctx.lineWidth = 1;
+        }
         ctx.stroke();
       }
       ctx.restore();
@@ -306,7 +330,14 @@
         ctx.strokeStyle = "#eef2ff";
         ctx.stroke();
 
-        // Visual feedback pulse ring when beam direction changes
+        // Visual feedback pulse ring when beam direction changes or shard is misaligned
+        if (c.misaligned) {
+          ctx.beginPath();
+          ctx.arc(0, 0, r * 1.45, 0, Math.PI * 2);
+          ctx.strokeStyle = "rgba(251, 113, 133, 0.75)";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
         if (c.redirectPulse > 0) {
           const pulseR = r * (1.2 + (1 - c.redirectPulse) * 1.1);
           ctx.beginPath();
