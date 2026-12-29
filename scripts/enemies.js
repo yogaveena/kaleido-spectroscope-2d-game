@@ -16,9 +16,11 @@
       this.patrolBound = 120;
     }
 
-    alertToSound(sx, sy) {
+    alertToSound(sx, sy, maxDist = 240) {
       if (!this.isSentry) return;
-      this.alertTimer = 1.4;
+      const dist = Math.hypot(sx - this.x, sy - this.y);
+      if (dist > maxDist) return;
+      this.alertTimer = 1.6;
       const dir = Math.atan2(sy - this.y, sx - this.x);
       const speed = Math.hypot(this.vx, this.vy) || 65;
       this.vx = Math.cos(dir) * speed * 1.15;
@@ -47,10 +49,18 @@
 
       if (this.isSentry && this.alertTimer > 0) {
         ctx.beginPath();
-        ctx.arc(0, 0, this.radius + 8 + (1.4 - this.alertTimer) * 12, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(251, 191, 36, ${this.alertTimer * 0.5})`;
+        ctx.arc(0, 0, this.radius + 8 + (1.6 - this.alertTimer) * 14, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(251, 191, 36, ${this.alertTimer * 0.55})`;
         ctx.lineWidth = 1.5;
         ctx.stroke();
+
+        // Floating '!' warning indicator
+        ctx.save();
+        ctx.font = "700 14px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillStyle = `rgba(251, 191, 36, ${Math.min(1, this.alertTimer)})`;
+        ctx.fillText("!", 0, -this.radius - 10);
+        ctx.restore();
       }
 
       ctx.rotate(this.angle);
@@ -113,7 +123,15 @@
 
     notifySound(sx, sy) {
       for (const enemy of this.enemies) {
-        enemy.alertToSound(sx, sy);
+        enemy.alertToSound(sx, sy, 240);
+      }
+    }
+
+    checkPlayerDisturbance(player) {
+      const speed = Math.hypot(player.vx, player.vy);
+      if (speed < 90) return;
+      for (const enemy of this.enemies) {
+        enemy.alertToSound(player.x, player.y, 140);
       }
     }
 

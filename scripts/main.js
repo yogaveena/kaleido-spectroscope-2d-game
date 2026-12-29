@@ -209,6 +209,7 @@
 
         const spawnRadius = Math.hypot(this.centerX, this.centerY) + 24;
         this.enemies.update(dt, this.levelManager.current, spawnRadius);
+        this.enemies.checkPlayerDisturbance(this.player);
 
         const { hitEnemyIndices, coreHitEnemyIndices } = K.Collision.checkFrame(
           this.spectroscope.shards,
