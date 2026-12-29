@@ -21,6 +21,7 @@
       this.fpsFrames = 0;
 
       this.state = new K.GameState();
+      this.environment = new K.Environment2D();
       this.spectroscope = new K.Spectroscope();
       this.enemies = new K.EnemyManager();
       this.levelManager = new K.LevelManager(K.LEVELS);
@@ -208,6 +209,7 @@
     }
 
     render() {
+      this.environment.render(this.ctx, this.width, this.height, this.state.time);
       this.spectroscope.render(this.ctx, this.width, this.height, this.centerX, this.centerY, this.state.time);
       this.enemies.render(this.ctx, this.centerX, this.centerY);
     }
