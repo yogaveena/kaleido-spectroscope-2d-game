@@ -127,6 +127,12 @@
       }
     }
 
+    alertAllSentries() {
+      for (const enemy of this.enemies) {
+        if (enemy.isSentry) enemy.alertTimer = 1.6;
+      }
+    }
+
     checkPlayerDisturbance(player) {
       const speed = Math.hypot(player.vx, player.vy);
       if (speed < 90) return;

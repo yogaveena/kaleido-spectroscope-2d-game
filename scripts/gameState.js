@@ -14,6 +14,7 @@
       this.combo = 0;
       this.fps = 60;
       this.time = 0;
+      this.noise = 0;
     }
 
     reset() {
@@ -23,6 +24,15 @@
       this.level = 1;
       this.combo = 0;
       this.time = 0;
+      this.noise = 0;
+    }
+
+    addNoise(amount) {
+      this.noise = Math.min(100, this.noise + amount);
+    }
+
+    decayNoise(dt) {
+      this.noise = Math.max(0, this.noise - dt * 16);
     }
 
     addScore(points) {

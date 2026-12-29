@@ -59,9 +59,11 @@
             if (this.state.isPlaying()) {
               const clickedCrystal = this.spectroscope.handlePointerDown(x, y, shiftKey);
               if (clickedCrystal) {
+                this.state.addNoise(10);
                 this.tutorial.markPracticed("rotation");
               } else {
                 this.spectroscope.emitBurst(x, y, 14);
+                this.state.addNoise(24);
                 this.enemies.notifySound(x, y);
                 this.tutorial.markPracticed("dispersion");
               }
@@ -71,6 +73,7 @@
             if (!this.state.isPlaying()) this.startGame();
             else {
               this.spectroscope.emitBurst(x, y, 18);
+              this.state.addNoise(28);
               this.enemies.notifySound(x, y);
               this.tutorial.markPracticed("dispersion");
             }
@@ -161,6 +164,16 @@
         level: this.state.level,
         lives: this.state.lives,
       });
+
+      const noiseVal = Math.round(this.state.noise);
+      const noiseEl = document.getElementById("noiseValue");
+      const noiseFill = document.getElementById("noiseFill");
+      if (noiseEl) noiseEl.textContent = `${noiseVal}%`;
+      if (noiseFill) {
+        noiseFill.style.width = `${noiseVal}%`;
+        noiseFill.style.backgroundColor =
+          noiseVal >= 85 ? "#fb7185" : noiseVal >= 55 ? "#fbbf24" : "#5eead4";
+      }
     }
 
     startLoop() {
@@ -203,8 +216,20 @@
 
       if (this.state.isPlaying()) {
         this.player.update(dt, this.controls.keys, this.centerX, this.centerY);
-        if (Math.hypot(this.player.vx, this.player.vy) > 25) {
+        const playerSpeed = Math.hypot(this.player.vx, this.player.vy);
+        if (playerSpeed > 25) {
           this.tutorial.markPracticed("movement");
+          if (playerSpeed > 120) this.state.addNoise(18 * dt);
+        }
+        this.state.decayNoise(dt);
+
+        if (this.state.noise >= 85) {
+          this.enemies.alertAllSentries();
+        }
+        if (this.state.noise >= 100) {
+          this.state.loseLife(1);
+          this.state.noise = 50;
+          this.player.triggerInvulnerability(1.2);
         }
 
         const spawnRadius = Math.hypot(this.centerX, this.centerY) + 24;
