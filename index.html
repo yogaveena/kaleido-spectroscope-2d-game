@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kaleido Spectroscope</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="gameCanvas" aria-label="Kaleido Spectroscope 2D Game Canvas"></canvas>
+
+    <!-- Minimal top HUD -->
+    <header class="hud" id="hud">
+      <div class="hud-brand">
+        <span class="prism-dot" aria-hidden="true"></span>
+        <h1>Kaleido Spectroscope</h1>
+      </div>
+      <div class="hud-stats">
+        <span class="stat">FPS <strong id="fpsValue">60</strong></span>
+        <span class="stat">SYM <strong id="symValue">8</strong>x</span>
+        <span class="stat">SHARDS <strong id="shardValue">0</strong></span>
+        <span class="stat">SPECTRUM <strong id="paletteValue">Prism</strong></span>
+      </div>
+    </header>
+
+    <!-- Title / Start Overlay -->
+    <section class="overlay" id="titleOverlay">
+      <div class="overlay-card">
+        <p class="eyebrow">HTML5 2D Engine</p>
+        <h2>Kaleido Spectroscope</h2>
+        <p class="subtitle">
+          Move your cursor or drag to refract light across radial mirrors.
+          Click or press <kbd>Space</kbd> for a spectral burst.
+        </p>
+        <button id="startBtn" class="btn-primary" type="button">Launch Spectroscope</button>
+      </div>
+    </section>
+
+    <!-- Bottom Controls Bar -->
+    <footer class="controls" id="controls" aria-label="Game controls">
+      <button id="btnSymmetry" class="btn-control" type="button" title="Cycle symmetry (R)">
+        Symmetry: <span id="btnSymLabel">8x</span>
+      </button>
+      <button id="btnPalette" class="btn-control" type="button" title="Cycle spectrum palette (S)">
+        Spectrum: <span id="btnPalLabel">Prism</span>
+      </button>
+      <button id="btnBurst" class="btn-control" type="button" title="Emit burst (Space)">
+        Burst
+      </button>
+      <button id="btnClear" class="btn-control" type="button" title="Clear trails (C)">
+        Clear
+      </button>
+      <button id="btnPause" class="btn-control" type="button" title="Pause or Resume (P)">
+        Pause
+      </button>
+    </footer>
+  </div>
+
+  <script src="js/game.js"></script>
+</body>
+</html>
