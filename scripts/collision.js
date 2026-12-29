@@ -42,6 +42,18 @@
 
       return { hitEnemyIndices, coreHitEnemyIndices };
     },
+
+    checkPlayerEnemies(player, enemies) {
+      if (player.invulnTimer > 0) return new Set();
+      const hits = new Set();
+      for (let i = 0; i < enemies.length; i++) {
+        const e = enemies[i];
+        if (this.circlesIntersect(player.x, player.y, player.radius, e.x, e.y, e.radius)) {
+          hits.add(i);
+        }
+      }
+      return hits;
+    },
   };
 
   window.Kaleido.Collision = Collision;

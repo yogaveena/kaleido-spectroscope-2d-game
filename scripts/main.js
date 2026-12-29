@@ -22,6 +22,7 @@
 
       this.state = new K.GameState();
       this.environment = new K.Environment2D();
+      this.player = new K.Player();
       this.spectroscope = new K.Spectroscope();
       this.enemies = new K.EnemyManager();
       this.levelManager = new K.LevelManager(K.LEVELS);
@@ -86,6 +87,7 @@
 
     startGame(levelId = 1) {
       this.state.reset();
+      this.player.reset();
       this.enemies.clear();
       const lvl = this.levelManager.setLevel(levelId);
       this.state.level = lvl.id;
@@ -178,6 +180,8 @@
       this.spectroscope.update(dt);
 
       if (this.state.isPlaying()) {
+        this.player.update(dt, this.controls.keys, this.centerX, this.centerY);
+
         const spawnRadius = Math.hypot(this.centerX, this.centerY) + 24;
         this.enemies.update(dt, this.levelManager.current, spawnRadius);
 
@@ -185,6 +189,13 @@
           this.spectroscope.shards,
           this.enemies.enemies
         );
+
+        const playerHits = K.Collision.checkPlayerEnemies(this.player, this.enemies.enemies);
+        if (playerHits.size > 0) {
+          this.state.loseLife(1);
+          this.player.triggerInvulnerability(1.2);
+          this.enemies.removeIndices(playerHits);
+        }
 
         if (hitEnemyIndices.size > 0) {
           this.state.addScore(hitEnemyIndices.size * 25);
@@ -212,6 +223,9 @@
       this.environment.render(this.ctx, this.width, this.height, this.state.time);
       this.spectroscope.render(this.ctx, this.width, this.height, this.centerX, this.centerY, this.state.time);
       this.enemies.render(this.ctx, this.centerX, this.centerY);
+      if (this.state.isPlaying()) {
+        this.player.render(this.ctx, this.centerX, this.centerY);
+      }
     }
   }
 
