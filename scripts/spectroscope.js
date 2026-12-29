@@ -2,6 +2,15 @@
   "use strict";
   window.Kaleido = window.Kaleido || {};
 
+  const SPECTRUM_RAYS = [
+    { name: "Red", hue: 0 },
+    { name: "Orange", hue: 28 },
+    { name: "Yellow", hue: 54 },
+    { name: "Green", hue: 125 },
+    { name: "Blue", hue: 215 },
+    { name: "Violet", hue: 278 },
+  ];
+
   const PALETTES = [
     { name: "Prism", hues: [170, 210, 265, 315, 35, 55] },
     { name: "Aurora", hues: [145, 165, 185, 220, 260, 285] },
@@ -278,19 +287,29 @@
     }
 
     drawLightBeam(ctx, x, y, angle, length, hue) {
-      const ex = x + Math.cos(angle) * length;
-      const ey = y + Math.sin(angle) * length;
-      const grad = ctx.createLinearGradient(x, y, ex, ey);
-      grad.addColorStop(0, `hsla(${hue}, 95%, 72%, 0.42)`);
-      grad.addColorStop(0.6, `hsla(${(hue + 25) % 360}, 90%, 62%, 0.16)`);
-      grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+      // Light dispersion: separate incoming ray into Red, Orange, Yellow, Green, Blue, Violet
+      const dispersionSpread = 0.038;
+      const centerIndex = (SPECTRUM_RAYS.length - 1) / 2;
 
-      ctx.strokeStyle = grad;
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.lineTo(ex, ey);
-      ctx.stroke();
+      for (let i = 0; i < SPECTRUM_RAYS.length; i++) {
+        const ray = SPECTRUM_RAYS[i];
+        const refractedAngle = angle + (i - centerIndex) * dispersionSpread;
+        const rayLength = length * (0.88 + 0.03 * i);
+        const ex = x + Math.cos(refractedAngle) * rayLength;
+        const ey = y + Math.sin(refractedAngle) * rayLength;
+
+        const grad = ctx.createLinearGradient(x, y, ex, ey);
+        grad.addColorStop(0, `hsla(${ray.hue}, 96%, 64%, 0.28)`);
+        grad.addColorStop(0.55, `hsla(${ray.hue}, 92%, 58%, 0.12)`);
+        grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(ex, ey);
+        ctx.stroke();
+      }
     }
 
     drawPrismShard(ctx, x, y, radius, hue, alpha, angle) {
