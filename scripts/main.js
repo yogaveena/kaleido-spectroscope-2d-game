@@ -25,14 +25,18 @@
       this.enemies = new K.EnemyManager();
       this.levelManager = new K.LevelManager(K.LEVELS);
 
-      this.ui = new K.UIManager({
-        onStart: () => this.startGame(),
-        onCycleSymmetry: () => this.cycleSymmetry(),
-        onCyclePalette: () => this.cyclePalette(),
-        onBurst: () => this.spectroscope.emitBurst(0, 0, 18),
-        onClear: () => this.clearCanvas(),
-        onTogglePause: () => this.togglePause(),
-      });
+      this.ui = new K.UIManager(
+        {
+          onStart: (levelId = 1) => this.startGame(levelId),
+          onExit: () => this.exitGame(),
+          onCycleSymmetry: () => this.cycleSymmetry(),
+          onCyclePalette: () => this.cyclePalette(),
+          onBurst: () => this.spectroscope.emitBurst(0, 0, 18),
+          onClear: () => this.clearCanvas(),
+          onTogglePause: () => this.togglePause(),
+        },
+        K.LEVELS
+      );
 
       this.controls = new K.PlayerControls(
         canvas,
@@ -79,16 +83,22 @@
       this.clearCanvas();
     }
 
-    startGame() {
+    startGame(levelId = 1) {
       this.state.reset();
       this.enemies.clear();
-      const lvl = this.levelManager.reset();
+      const lvl = this.levelManager.setLevel(levelId);
+      this.state.level = lvl.id;
       this.spectroscope.setSymmetryValue(lvl.symmetry);
       this.spectroscope.setPaletteIndex(lvl.paletteIndex);
       this.ui.hideOverlay();
       this.ui.setPauseLabel(false);
       this.spectroscope.emitBurst(0, 0, 22);
       this.syncUI();
+    }
+
+    exitGame() {
+      this.state.setMode("title");
+      this.enemies.clear();
     }
 
     togglePause() {

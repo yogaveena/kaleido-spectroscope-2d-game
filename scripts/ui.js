@@ -3,14 +3,27 @@
   window.Kaleido = window.Kaleido || {};
 
   /**
-   * Handles HUD updates, overlays, and control button bindings.
+   * Handles HUD updates, main menu navigation, level select, and control buttons.
    */
   class UIManager {
-    constructor(actions) {
+    constructor(actions, levels = []) {
       this.actions = actions;
       this.el = {
         titleOverlay: document.getElementById("titleOverlay"),
-        startBtn: document.getElementById("startBtn"),
+        mainMenuPanel: document.getElementById("mainMenuPanel"),
+        instructionsPanel: document.getElementById("instructionsPanel"),
+        levelsPanel: document.getElementById("levelsPanel"),
+        exitPanel: document.getElementById("exitPanel"),
+        levelGrid: document.getElementById("levelGrid"),
+
+        btnMenuPlay: document.getElementById("btnMenuPlay"),
+        btnMenuLevels: document.getElementById("btnMenuLevels"),
+        btnMenuInstructions: document.getElementById("btnMenuInstructions"),
+        btnMenuExit: document.getElementById("btnMenuExit"),
+        btnBackFromInstructions: document.getElementById("btnBackFromInstructions"),
+        btnBackFromLevels: document.getElementById("btnBackFromLevels"),
+        btnReturnFromExit: document.getElementById("btnReturnFromExit"),
+
         fpsValue: document.getElementById("fpsValue"),
         symValue: document.getElementById("symValue"),
         shardValue: document.getElementById("shardValue"),
@@ -27,11 +40,52 @@
         btnPause: document.getElementById("btnPause"),
       };
 
+      this.renderLevelGrid(levels);
       this.bindButtons();
     }
 
+    showPanel(panelName) {
+      const panels = {
+        main: this.el.mainMenuPanel,
+        instructions: this.el.instructionsPanel,
+        levels: this.el.levelsPanel,
+        exit: this.el.exitPanel,
+      };
+      Object.entries(panels).forEach(([key, node]) => {
+        if (node) node.classList.toggle("hidden", key !== panelName);
+      });
+    }
+
+    renderLevelGrid(levels) {
+      if (!this.el.levelGrid) return;
+      this.el.levelGrid.innerHTML = "";
+      levels.forEach((lvl) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn-level";
+        btn.innerHTML = `
+          <span class="btn-level-title">${lvl.id}. ${lvl.name}</span>
+          <span class="btn-level-meta">${lvl.symmetry}x Symmetry &bull; Goal ${lvl.targetScore}</span>
+        `;
+        btn.addEventListener("click", () => this.actions.onStart(lvl.id));
+        this.el.levelGrid.appendChild(btn);
+      });
+    }
+
     bindButtons() {
-      if (this.el.startBtn) this.el.startBtn.addEventListener("click", () => this.actions.onStart());
+      if (this.el.btnMenuPlay) this.el.btnMenuPlay.addEventListener("click", () => this.actions.onStart(1));
+      if (this.el.btnMenuLevels) this.el.btnMenuLevels.addEventListener("click", () => this.showPanel("levels"));
+      if (this.el.btnMenuInstructions) this.el.btnMenuInstructions.addEventListener("click", () => this.showPanel("instructions"));
+      if (this.el.btnMenuExit) {
+        this.el.btnMenuExit.addEventListener("click", () => {
+          this.showPanel("exit");
+          if (this.actions.onExit) this.actions.onExit();
+        });
+      }
+      if (this.el.btnBackFromInstructions) this.el.btnBackFromInstructions.addEventListener("click", () => this.showPanel("main"));
+      if (this.el.btnBackFromLevels) this.el.btnBackFromLevels.addEventListener("click", () => this.showPanel("main"));
+      if (this.el.btnReturnFromExit) this.el.btnReturnFromExit.addEventListener("click", () => this.showPanel("main"));
+
       if (this.el.btnSymmetry) this.el.btnSymmetry.addEventListener("click", () => this.actions.onCycleSymmetry());
       if (this.el.btnPalette) this.el.btnPalette.addEventListener("click", () => this.actions.onCyclePalette());
       if (this.el.btnBurst) this.el.btnBurst.addEventListener("click", () => this.actions.onBurst());

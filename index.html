@@ -27,16 +27,74 @@
       </div>
     </header>
 
-    <!-- Title / Start Overlay -->
-    <section class="overlay" id="titleOverlay">
-      <div class="overlay-card">
-        <p class="eyebrow">HTML5 2D Modular Engine</p>
-        <h2>Kaleido Spectroscope</h2>
+    <!-- Stained-Glass Main Menu Overlay -->
+    <section class="overlay" id="titleOverlay" aria-label="Main Menu">
+      <!-- Colourful Stained-Glass & Animated Light Backdrop -->
+      <div class="stained-glass-bg" aria-hidden="true">
+        <div class="glass-mosaic"></div>
+        <div class="light-rays"></div>
+        <div class="light-caustics"></div>
+      </div>
+
+      <!-- Main Menu Card -->
+      <div class="menu-card" id="mainMenuPanel">
+        <p class="eyebrow">HTML5 2D Prismatic Arcade</p>
+        <h2 class="menu-title">Kaleido Spectroscope</h2>
         <p class="subtitle">
-          Move your cursor or drag to refract light across radial mirrors and deflect incoming shards.
-          Click or press <kbd>Space</kbd> for a spectral burst.
+          Refract light across radial mirrors, shatter incoming shards, and master the spectrum.
         </p>
-        <button id="startBtn" class="btn-primary" type="button">Launch Spectroscope</button>
+
+        <nav class="menu-buttons" aria-label="Main menu actions">
+          <button id="btnMenuPlay" class="btn-menu btn-menu-primary" type="button">
+            <span>Play</span>
+          </button>
+          <button id="btnMenuLevels" class="btn-menu" type="button">
+            <span>Level Select</span>
+          </button>
+          <button id="btnMenuInstructions" class="btn-menu" type="button">
+            <span>Instructions</span>
+          </button>
+          <button id="btnMenuExit" class="btn-menu btn-menu-exit" type="button">
+            <span>Exit</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Instructions Panel -->
+      <div class="menu-card hidden" id="instructionsPanel">
+        <p class="eyebrow">How To Play</p>
+        <h2 class="panel-title">Instructions</h2>
+        <ul class="instructions-list">
+          <li><strong>Move / Drag:</strong> Aim the spectroscope emitter and weave luminous trails.</li>
+          <li><strong>Click / <kbd>Space</kbd>:</strong> Release a radial spectral burst to shatter enemies.</li>
+          <li><strong>Protect the Core:</strong> Prevent drifting hexagons from reaching the center aperture.</li>
+          <li><strong>Shortcuts:</strong> <kbd>R</kbd> Symmetry &bull; <kbd>S</kbd> Spectrum &bull; <kbd>C</kbd> Clear &bull; <kbd>P</kbd> Pause</li>
+        </ul>
+        <button id="btnBackFromInstructions" class="btn-menu" type="button">
+          <span>Back to Menu</span>
+        </button>
+      </div>
+
+      <!-- Level Select Panel -->
+      <div class="menu-card hidden" id="levelsPanel">
+        <p class="eyebrow">Choose Stage</p>
+        <h2 class="panel-title">Level Select</h2>
+        <div class="level-grid" id="levelGrid"></div>
+        <button id="btnBackFromLevels" class="btn-menu" type="button">
+          <span>Back to Menu</span>
+        </button>
+      </div>
+
+      <!-- Exit Confirmation / Goodbye Panel -->
+      <div class="menu-card hidden" id="exitPanel">
+        <p class="eyebrow">Session Ended</p>
+        <h2 class="panel-title">Farewell, Prism Keeper</h2>
+        <p class="subtitle">
+          Thank you for playing Kaleido Spectroscope. You may close this tab or return to the main menu.
+        </p>
+        <button id="btnReturnFromExit" class="btn-menu btn-menu-primary" type="button">
+          <span>Return to Menu</span>
+        </button>
       </div>
     </section>
 

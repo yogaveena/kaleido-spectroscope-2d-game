@@ -20,6 +20,12 @@
       return this.current;
     }
 
+    setLevel(levelId) {
+      const idx = this.levels.findIndex((lvl) => lvl.id === levelId);
+      this.currentIndex = idx !== -1 ? idx : 0;
+      return this.current;
+    }
+
     checkAdvance(score) {
       const next = this.levels[this.currentIndex + 1];
       if (next && score >= this.current.targetScore) {
