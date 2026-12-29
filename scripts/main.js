@@ -89,6 +89,13 @@
         }
       );
 
+      const btnRestart = document.getElementById("btnRestart");
+      if (btnRestart) {
+        btnRestart.addEventListener("click", () => {
+          this.startGame(this.state.level || 1);
+        });
+      }
+
       const btnMute = document.getElementById("btnMute");
       if (btnMute) {
         btnMute.addEventListener("click", () => {
