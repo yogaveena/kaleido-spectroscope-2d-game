@@ -116,6 +116,7 @@
       this.spectroscope.setSymmetryValue(lvl.symmetry);
       this.spectroscope.setPaletteIndex(lvl.paletteIndex);
       this.spectroscope.initCrystals(lvl.crystalCount || 6);
+      this.spectroscope.setNetworkMode(Boolean(lvl.networkLinks));
       if (lvl.id === 1) this.tutorial.start();
       else this.tutorial.stop();
       this.ui.hideOverlay();
@@ -257,6 +258,8 @@
             this.state.level = nextLevel.id;
             this.spectroscope.setSymmetryValue(nextLevel.symmetry);
             this.spectroscope.setPaletteIndex(nextLevel.paletteIndex);
+            this.spectroscope.initCrystals(nextLevel.crystalCount || 6);
+            this.spectroscope.setNetworkMode(Boolean(nextLevel.networkLinks));
             this.spectroscope.emitBurst(0, 0, 26);
           }
         }

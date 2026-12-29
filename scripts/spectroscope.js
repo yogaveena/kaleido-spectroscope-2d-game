@@ -88,7 +88,12 @@
       this.activeCrystal = null;
       this.misalignedAxes = new Set();
       this.misalignTimer = 0;
+      this.networkMode = false;
       this.initCrystals();
+    }
+
+    setNetworkMode(enabled) {
+      this.networkMode = Boolean(enabled);
     }
 
     initCrystals(count = 6) {
@@ -302,6 +307,33 @@
     }
 
     renderCrystalsAndBeams(ctx, segments, step) {
+      // Multi-node branching light paths connecting shards (Level 2+)
+      if (this.networkMode && this.crystals.length >= 3) {
+        ctx.save();
+        for (let i = 0; i < this.crystals.length; i++) {
+          const a = this.crystals[i];
+          const b = this.crystals[(i + 1) % this.crystals.length];
+          const c = this.crystals[(i + 2) % this.crystals.length];
+
+          // Primary ring link
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.strokeStyle = `hsla(${a.hue}, 90%, 68%, 0.28)`;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          // Branching cross-link
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(c.x, c.y);
+          ctx.strokeStyle = `hsla(${b.hue}, 85%, 64%, 0.14)`;
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
       for (const c of this.crystals) {
         for (let i = 0; i < segments; i++) {
           ctx.save();
