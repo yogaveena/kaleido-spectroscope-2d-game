@@ -36,8 +36,30 @@
     }
   }
 
+  class InteractiveCrystal {
+    constructor(x, y, angle, hue) {
+      this.x = x;
+      this.y = y;
+      this.angle = angle;
+      this.targetAngle = angle;
+      this.hue = hue;
+      this.radius = 18;
+      this.hovered = false;
+      this.beamLength = 260;
+    }
+
+    update(dt) {
+      // Smoothly interpolate rotation toward targetAngle
+      let diff = this.targetAngle - this.angle;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      this.angle += diff * Math.min(1, dt * 14);
+    }
+  }
+
   /**
-   * Manages spectroscope radial symmetry, palettes, and spectral shards.
+   * Manages spectroscope radial symmetry, palettes, spectral shards,
+   * and interactive crystal shards that redirect colored light beams.
    */
   class Spectroscope {
     constructor() {
@@ -45,6 +67,54 @@
       this.paletteIndex = 0;  // Prism default
       this.shards = [];
       this.maxShards = 240;
+      this.crystals = [];
+      this.activeCrystal = null;
+      this.initCrystals();
+    }
+
+    initCrystals() {
+      const dist = 155;
+      const count = 4;
+      this.crystals = [];
+      for (let i = 0; i < count; i++) {
+        const a = (Math.PI * 2 * i) / count + Math.PI / 4;
+        const x = Math.cos(a) * dist;
+        const y = Math.sin(a) * dist;
+        // Default beam points inward toward the stained-glass window center
+        const inwardAngle = Math.atan2(-y, -x);
+        this.crystals.push(new InteractiveCrystal(x, y, inwardAngle, this.palette.hues[i % this.palette.hues.length]));
+      }
+    }
+
+    handlePointerMove(px, py, isDown) {
+      if (isDown && this.activeCrystal) {
+        this.activeCrystal.targetAngle = Math.atan2(py - this.activeCrystal.y, px - this.activeCrystal.x);
+        return true;
+      }
+
+      let found = null;
+      for (const c of this.crystals) {
+        const d = Math.hypot(px - c.x, py - c.y);
+        c.hovered = d <= c.radius + 10;
+        if (c.hovered) found = c;
+      }
+      return Boolean(found);
+    }
+
+    handlePointerDown(px, py) {
+      for (const c of this.crystals) {
+        if (Math.hypot(px - c.x, py - c.y) <= c.radius + 12) {
+          this.activeCrystal = c;
+          // Rotate crystal by 30 deg on click or aim toward pointer
+          c.targetAngle = c.angle + Math.PI / 6;
+          return true;
+        }
+      }
+      return false;
+    }
+
+    handlePointerUp() {
+      this.activeCrystal = null;
     }
 
     get symmetry() {
@@ -112,6 +182,9 @@
 
     update(dt) {
       this.shards = this.shards.filter((s) => s.update(dt));
+      for (const c of this.crystals) {
+        c.update(dt);
+      }
     }
 
     render(ctx, width, height, centerX, centerY, time) {
@@ -166,7 +239,58 @@
       ctx.arc(0, 0, 44, 0, Math.PI * 2);
       ctx.fill();
 
+      // Interactive Crystal Shards & Redirected Colored Light Beams
+      this.renderCrystalsAndBeams(ctx, segments, step);
+
       ctx.restore();
+    }
+
+    renderCrystalsAndBeams(ctx, segments, step) {
+      for (const c of this.crystals) {
+        for (let i = 0; i < segments; i++) {
+          ctx.save();
+          ctx.rotate(step * i);
+          this.drawLightBeam(ctx, c.x, c.y, c.angle, c.beamLength, c.hue);
+          ctx.scale(1, -1);
+          this.drawLightBeam(ctx, c.x, c.y, c.angle, c.beamLength, (c.hue + 24) % 360);
+          ctx.restore();
+        }
+
+        ctx.save();
+        ctx.translate(c.x, c.y);
+        ctx.rotate(c.angle);
+
+        const r = c.hovered ? c.radius * 1.15 : c.radius;
+        ctx.beginPath();
+        ctx.moveTo(r * 1.3, 0);
+        ctx.lineTo(0, r * 0.75);
+        ctx.lineTo(-r * 0.9, 0);
+        ctx.lineTo(0, -r * 0.75);
+        ctx.closePath();
+
+        ctx.fillStyle = `hsla(${c.hue}, 95%, 65%, ${c.hovered ? 0.85 : 0.6})`;
+        ctx.fill();
+        ctx.lineWidth = c.hovered ? 2.5 : 1.5;
+        ctx.strokeStyle = "#eef2ff";
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    drawLightBeam(ctx, x, y, angle, length, hue) {
+      const ex = x + Math.cos(angle) * length;
+      const ey = y + Math.sin(angle) * length;
+      const grad = ctx.createLinearGradient(x, y, ex, ey);
+      grad.addColorStop(0, `hsla(${hue}, 95%, 72%, 0.42)`);
+      grad.addColorStop(0.6, `hsla(${(hue + 25) % 360}, 90%, 62%, 0.16)`);
+      grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(ex, ey);
+      ctx.stroke();
     }
 
     drawPrismShard(ctx, x, y, radius, hue, alpha, angle) {

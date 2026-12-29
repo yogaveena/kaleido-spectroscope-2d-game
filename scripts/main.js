@@ -46,12 +46,18 @@
         {
           onMove: (x, y, down) => {
             if (this.state.isPlaying()) {
-              this.spectroscope.spawnShard(x, y, down ? 2 : 1);
+              const overCrystal = this.spectroscope.handlePointerMove(x, y, down);
+              if (!overCrystal) {
+                this.spectroscope.spawnShard(x, y, down ? 2 : 1);
+              }
             }
           },
           onBurst: (x, y) => {
             if (this.state.isPlaying()) {
-              this.spectroscope.emitBurst(x, y, 14);
+              const clickedCrystal = this.spectroscope.handlePointerDown(x, y);
+              if (!clickedCrystal) {
+                this.spectroscope.emitBurst(x, y, 14);
+              }
             }
           },
           onSpace: (x, y) => {
@@ -65,6 +71,7 @@
         }
       );
 
+      window.addEventListener("pointerup", () => this.spectroscope.handlePointerUp());
       window.addEventListener("resize", () => this.resize());
       this.resize();
       this.syncUI();
